@@ -1,7 +1,6 @@
 package org.example.service;
 
 import org.example.dao.UserDao;
-import org.example.dao.UserDaoImpl;
 import org.example.models.User;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -9,7 +8,7 @@ import java.util.NoSuchElementException;
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
 
-    public UserServiceImpl(UserDaoImpl userDao) {
+    public UserServiceImpl(UserDao userDao) {
         this.userDao = userDao;
     }
 

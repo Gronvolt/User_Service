@@ -34,10 +34,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> findById(Long id) {
         try (Session session = sessionFactory.openSession()) {
-            return Optional.of(session.find(User.class, id));
-        } catch (RuntimeException e) {
-            log.error("Ошибка БД. Не удается получить пользователя.........");
-            return Optional.empty();
+            return Optional.ofNullable(session.find(User.class, id));
         }
     }
 
