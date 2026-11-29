@@ -1,13 +1,12 @@
 package org.example.service;
 
-import org.example.models.User;
-
+import org.example.dto.UserDTO;
 import java.util.List;
 
 public interface UserService {
-   User createUser(User user);
-   List<User> getAllUsers();
-   User getUserInfo(Long id);
-   User updateUser(User user);
+   UserDTO createUser(UserDTO user);
+   List<UserDTO> getAllUsers();
+   UserDTO getUserInfo(Long id);
+   UserDTO updateUser(UserDTO user);
    void deleteUser(Long userId);
 }
