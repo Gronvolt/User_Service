@@ -70,7 +70,7 @@ class UserControllerTest {
                         .content("""
                                 {
                                     "name": "Oleg",
-                                    "lastName": "Grenvolt",
+                                    "email": "Grenvolt",
                                     "birthday": "1998-05-15"
                                 }
                                 """))
@@ -79,7 +79,7 @@ class UserControllerTest {
                         MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Oleg"))
-                .andExpect(jsonPath("$.lastName").value("Grenvolt"))
+                .andExpect(jsonPath("$.email").value("Grenvolt"))
                 .andExpect(jsonPath("$.birthday").value("1998-05-15"));
 
         verify(userService).createUser(any(UserDTO.class));
@@ -97,7 +97,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].name").value("Oleg"))
-                .andExpect(jsonPath("$[0].lastName").value("Grenvolt"));
+                .andExpect(jsonPath("$[0].email").value("Grenvolt"));
 
         verify(userService).getAllUsers();
     }
@@ -113,7 +113,7 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Oleg"))
-                .andExpect(jsonPath("$.lastName").value("Grenvolt"));
+                .andExpect(jsonPath("$.email").value("Grenvolt"));
 
         verify(userService).getUserInfo(1L);
     }
@@ -157,14 +157,14 @@ class UserControllerTest {
                                 {
                                     "id": 1,
                                     "name": "Alex",
-                                    "lastName": "Smith",
+                                    "email": "Smith",
                                     "birthday": "2000-01-10"
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Alex"))
-                .andExpect(jsonPath("$.lastName").value("Smith"))
+                .andExpect(jsonPath("$.email").value("Smith"))
                 .andExpect(jsonPath("$.birthday").value("2000-01-10"));
 
         verify(userService).updateUser(any(UserDTO.class));
@@ -185,7 +185,7 @@ class UserControllerTest {
                                 {
                                     "id": 999,
                                     "name": "Alex",
-                                    "lastName": "Smith",
+                                    "email": "Smith",
                                     "birthday": "2000-01-10"
                                 }
                                 """))

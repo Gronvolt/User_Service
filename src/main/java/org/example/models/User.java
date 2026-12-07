@@ -16,8 +16,8 @@ public class User {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "lastname")
-    private String lastname;
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "birthday")
     private LocalDate birthday;
@@ -32,9 +32,9 @@ public class User {
 
     public User() {}
 
-    public User(String name, String lastname, LocalDate birthday) {
+    public User(String name, String email, LocalDate birthday) {
         this.name = name;
-        this.lastname = lastname;
+        this.email = email;
         this.birthday = birthday;
     }
 
@@ -54,12 +54,12 @@ public class User {
         this.name = name;
     }
 
-    public String getLastname() {
-        return lastname;
+    public String getEmail() {
+        return email;
     }
 
-    public void setLastname(String lastname) {
-        this.lastname = lastname;
+    public void setemail(String email) {
+        this.email = email;
     }
 
     public LocalDate getBirthday() {
@@ -82,12 +82,12 @@ public class User {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof User user)) return false;
-        return Objects.equals(name, user.name) && Objects.equals(lastname, user.lastname);
+        return Objects.equals(name, user.name) && Objects.equals(email, user.email);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, lastname);
+        return Objects.hash(name, email);
     }
 
 }
