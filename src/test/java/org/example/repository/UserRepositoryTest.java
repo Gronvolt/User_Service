@@ -55,7 +55,7 @@ class UserRepositoryTest {
 
         assertThat(savedUser.getId()).isNotNull();
         assertThat(savedUser.getName()).isEqualTo("Oleg");
-        assertThat(savedUser.getLastname()).isEqualTo("Grenvolt");
+        assertThat(savedUser.getEmail()).isEqualTo("Grenvolt");
         assertThat(savedUser.getCreatedAt()).isNotNull();
     }
 
@@ -107,13 +107,13 @@ class UserRepositoryTest {
         );
 
         user.setName("Alex");
-        user.setLastname("Smith");
+        user.setemail("Smith");
 
         User updatedUser = userRepository.saveAndFlush(user);
 
         assertThat(updatedUser.getId()).isEqualTo(user.getId());
         assertThat(updatedUser.getName()).isEqualTo("Alex");
-        assertThat(updatedUser.getLastname()).isEqualTo("Smith");
+        assertThat(updatedUser.getEmail()).isEqualTo("Smith");
     }
 
     // 5. Удаление пользователя

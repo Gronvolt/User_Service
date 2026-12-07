@@ -6,14 +6,14 @@ import java.time.LocalDateTime;
 public class UserDTO {
     private Long id;
     private String name;
-    private String lastName;
+    private String email;
     private LocalDate birthday;
     private LocalDateTime createdAt;
 
-    public UserDTO(Long id, String name, String lastName, LocalDate birthday, LocalDateTime createdAt) {
+    public UserDTO(Long id, String name, String email, LocalDate birthday, LocalDateTime createdAt) {
         this.id = id;
         this.name = name;
-        this.lastName = lastName;
+        this.email = email;
         this.birthday = birthday;
         this.createdAt = createdAt;
     }
@@ -37,12 +37,12 @@ public class UserDTO {
         this.name = name;
     }
 
-    public String getLastName() {
-        return lastName;
+    public String getEmail() {
+        return email;
     }
 
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
+    public void setemail(String email) {
+        this.email = email;
     }
 
     public LocalDate getBirthday() {

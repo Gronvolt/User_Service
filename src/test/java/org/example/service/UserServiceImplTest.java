@@ -71,7 +71,7 @@ class UserServiceImplTest {
 
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Oleg");
-        assertThat(result.getLastName()).isEqualTo("Grenvolt");
+        assertThat(result.getEmail()).isEqualTo("Grenvolt");
         assertThat(result.getBirthday()).isEqualTo(birthday);
         assertThat(result.getCreatedAt()).isEqualTo(createdAt);
 
@@ -89,7 +89,7 @@ class UserServiceImplTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().getName()).isEqualTo("Oleg");
-        assertThat(result.getFirst().getLastName())
+        assertThat(result.getFirst().getEmail())
                 .isEqualTo("Grenvolt");
 
         verify(userRepository).findAll();
@@ -120,7 +120,7 @@ class UserServiceImplTest {
 
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Oleg");
-        assertThat(result.getLastName()).isEqualTo("Grenvolt");
+        assertThat(result.getEmail()).isEqualTo("Grenvolt");
 
         verify(userRepository).findById(1L);
     }
@@ -161,7 +161,7 @@ class UserServiceImplTest {
 
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Alex");
-        assertThat(result.getLastName()).isEqualTo("Smith");
+        assertThat(result.getEmail()).isEqualTo("Smith");
         assertThat(result.getBirthday())
                 .isEqualTo(LocalDate.of(2000, 1, 10));
 
