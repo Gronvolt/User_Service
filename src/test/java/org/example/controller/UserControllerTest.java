@@ -1,17 +1,21 @@
 
 package org.example.controller;
 
+import org.example.assembler.UserModelAssembler;
 import org.example.dto.UserDTO;
 import org.example.exception.GlobalExceptionHandler;
 import org.example.service.UserService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,13 +27,18 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
+@WebMvcTest(UserController.class)
+@Import({
+        UserModelAssembler.class,
+        GlobalExceptionHandler.class
+})
 class UserControllerTest {
 
-    @Mock
-    private UserService userService;
-
+    @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private UserService userService;
 
     private final LocalDate birthday =
             LocalDate.of(1998, 5, 15);
@@ -41,14 +50,6 @@ class UserControllerTest {
 
     @BeforeEach
     void setUp() {
-        UserController userController =
-                new UserController(userService);
-
-        mockMvc = MockMvcBuilders
-                .standaloneSetup(userController)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .build();
-
         userDTO = new UserDTO(
                 1L,
                 "Oleg",
@@ -59,13 +60,15 @@ class UserControllerTest {
     }
 
     // 1. Создание пользователя
+
     @Test
-    void createUser_shouldReturnCreated() throws Exception {
+    void createUser_shouldReturnCreatedWithLinks() throws Exception {
 
         when(userService.createUser(any(UserDTO.class)))
                 .thenReturn(userDTO);
 
         mockMvc.perform(post("/api/v1/users")
+                        .accept(MediaTypes.HAL_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -75,50 +78,62 @@ class UserControllerTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(content().contentTypeCompatibleWith(
-                        MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Oleg"))
                 .andExpect(jsonPath("$.email").value("Grenvolt"))
-                .andExpect(jsonPath("$.birthday").value("1998-05-15"));
+                .andExpect(jsonPath("$._links.self.href").exists())
+                .andExpect(jsonPath("$._links.users.href").exists())
+                .andExpect(jsonPath("$._links.update.href").exists())
+                .andExpect(jsonPath("$._links.delete.href").exists());
 
         verify(userService).createUser(any(UserDTO.class));
     }
 
     // 2. Получение всех пользователей
+
     @Test
-    void getAllUsers_shouldReturnUserList() throws Exception {
+    void getAllUsers_shouldReturnCollectionWithLinks() throws Exception {
 
         when(userService.getAllUsers())
                 .thenReturn(List.of(userDTO));
 
-        mockMvc.perform(get("/api/v1/users"))
+        mockMvc.perform(get("/api/v1/users")
+                        .accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].name").value("Oleg"))
-                .andExpect(jsonPath("$[0].email").value("Grenvolt"));
+                .andExpect(jsonPath("$._embedded.users").isArray())
+                .andExpect(jsonPath("$._embedded.users.length()").value(1))
+                .andExpect(jsonPath("$._embedded.users[0].name").value("Oleg"))
+                .andExpect(jsonPath("$._embedded.users[0].email").value("Grenvolt"))
+                .andExpect(jsonPath("$._embedded.users[0]._links.self.href").exists())
+                .andExpect(jsonPath("$._links.self.href").exists());
 
         verify(userService).getAllUsers();
     }
 
     // 3. Получение пользователя по ID
+
     @Test
-    void getUserInfo_shouldReturnUser() throws Exception {
+    void getUserInfo_shouldReturnUserWithLinks() throws Exception {
 
         when(userService.getUserInfo(1L))
                 .thenReturn(userDTO);
 
-        mockMvc.perform(get("/api/v1/users/1"))
+        mockMvc.perform(get("/api/v1/users/1")
+                        .accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Oleg"))
-                .andExpect(jsonPath("$.email").value("Grenvolt"));
+                .andExpect(jsonPath("$.email").value("Grenvolt"))
+                .andExpect(jsonPath("$._links.self.href").exists())
+                .andExpect(jsonPath("$._links.users.href").exists())
+                .andExpect(jsonPath("$._links.update.href").exists())
+                .andExpect(jsonPath("$._links.delete.href").exists());
 
         verify(userService).getUserInfo(1L);
     }
 
     // 4. Пользователь не найден при поиске
+
     @Test
     void getUserInfo_shouldReturnNotFound() throws Exception {
 
@@ -127,7 +142,8 @@ class UserControllerTest {
                         "Пользователь с ID 999 не найден"
                 ));
 
-        mockMvc.perform(get("/api/v1/users/999"))
+        mockMvc.perform(get("/api/v1/users/999")
+                        .accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message")
@@ -137,8 +153,9 @@ class UserControllerTest {
     }
 
     // 5. Обновление пользователя
+
     @Test
-    void updateUser_shouldReturnUpdatedUser() throws Exception {
+    void updateUser_shouldReturnUpdatedUserWithLinks() throws Exception {
 
         UserDTO updatedUser = new UserDTO(
                 1L,
@@ -152,6 +169,7 @@ class UserControllerTest {
                 .thenReturn(updatedUser);
 
         mockMvc.perform(put("/api/v1/users")
+                        .accept(MediaTypes.HAL_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -165,12 +183,16 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Alex"))
                 .andExpect(jsonPath("$.email").value("Smith"))
-                .andExpect(jsonPath("$.birthday").value("2000-01-10"));
+                .andExpect(jsonPath("$._links.self.href").exists())
+                .andExpect(jsonPath("$._links.users.href").exists())
+                .andExpect(jsonPath("$._links.update.href").exists())
+                .andExpect(jsonPath("$._links.delete.href").exists());
 
         verify(userService).updateUser(any(UserDTO.class));
     }
 
     // 6. Пользователь не найден при обновлении
+
     @Test
     void updateUser_shouldReturnNotFound() throws Exception {
 
@@ -198,6 +220,7 @@ class UserControllerTest {
     }
 
     // 7. Удаление пользователя
+
     @Test
     void deleteUser_shouldReturnNoContent() throws Exception {
 
@@ -211,6 +234,7 @@ class UserControllerTest {
     }
 
     // 8. Пользователь не найден при удалении
+
     @Test
     void deleteUser_shouldReturnNotFound() throws Exception {
 

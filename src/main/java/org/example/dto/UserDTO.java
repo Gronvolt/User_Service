@@ -1,8 +1,11 @@
 package org.example.dto;
 
+import org.springframework.hateoas.server.core.Relation;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Relation(itemRelation = "user", collectionRelation = "users")
 public class UserDTO {
     private Long id;
     private String name;
@@ -41,7 +44,7 @@ public class UserDTO {
         return email;
     }
 
-    public void setemail(String email) {
+    public void setEmail(String email) {
         this.email = email;
     }
 
