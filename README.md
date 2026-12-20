@@ -1,69 +1,107 @@
-# User Service
+# Запуск проекта
 
-Консольное приложение на Java для управления пользователями (CRUD: создание, чтение, обновление, удаление).
-Работает с PostgreSQL через Hibernate 7, без Spring. Интерфейс — интерактивное консольное меню.
+## 1. Требования
 
-## Требования
+Для запуска системы необходимы:
 
-- **JDK 27** (проект собирается с `maven.compiler.source/target = 27`)
-- **Maven 3.9+**
-- **Docker** и **Docker Compose** (для базы данных)
+- Java 27
+- Docker Desktop
+- Docker Compose
+- IntelliJ IDEA или другая IDE для запуска Spring Boot приложений
 
-## Запуск базы данных
+## 2. Запуск инфраструктуры
 
-PostgreSQL поднимается в Docker-контейнере из `docker-compose.yml`:
+PostgreSQL и Kafka запускаются с помощью Docker Compose.
+
+Файл `docker-compose.yml` находится в папке `User_Service`.
+
+Откройте терминал в этой папке и выполните:
 
 ```bash
 docker compose up -d
 ```
 
-После запуска доступны:
+Будут запущены следующие компоненты:
 
-| Параметр     | Значение       |
-|--------------|----------------|
-| Хост         | `localhost`    |
-| Порт         | `5432`         |
-| База данных  | `appdb`        |
-| Пользователь | `appuser`      |
-| Пароль       | `spasihospadi` |
+| Компонент | Версия | Адрес |
+|---|---|---|
+| PostgreSQL | 17 | localhost:5432 |
+| Kafka | 4.1.1 | localhost:9092 |
 
-Проверить, что контейнер поднялся:
+Параметры PostgreSQL:
+
+- Database: `appdb`
+- Username: `appuser`
+- Password: задаётся в `docker-compose.yml`
+
+Для проверки запущенных контейнеров:
 
 ```bash
 docker compose ps
 ```
 
-Остановить базу (данные сохраняются в volume `pgdata`):
+Данные PostgreSQL сохраняются в Docker volume `pgdata` и не удаляются при обычной остановке контейнеров.
+
+## 3. Запуск Spring Boot приложений
+
+После запуска PostgreSQL и Kafka необходимо запустить микросервисы.
+
+Рекомендуемый порядок запуска:
+
+1. **Config Server** — сервер централизованной конфигурации.
+2. **Discovery Server** — сервер регистрации и обнаружения микросервисов (Eureka).
+3. **User Service** — сервис управления пользователями.
+4. **Notification Service** — сервис обработки Kafka-событий и отправки email-уведомлений.
+5. **API Gateway** — единая точка входа для клиентских запросов.
+
+Приложения запускаются отдельно из IDE или с помощью Maven.
+
+## 4. Адреса сервисов
+
+| Сервис | Порт | Адрес |
+|---|---:|---|
+| Config Server | 8888 | http://localhost:8888 |
+| Discovery Server | 8761 | http://localhost:8761 |
+| Notification Service | 8080 | http://localhost:8080 |
+| User Service | 8081 | http://localhost:8081 |
+| API Gateway | 8082 | http://localhost:8082 |
+
+Панель Eureka доступна по адресу:
+
+http://localhost:8761
+
+После запуска сервисов `USER-SERVICE`, `NOTIFICATION-SERVICE` и `API-GATEWAY` должны появиться в списке зарегистрированных приложений со статусом `UP`.
+
+## 5. Взаимодействие с API
+
+Клиентские запросы к User Service выполняются через API Gateway.
+
+Базовый адрес:
+
+```text
+http://localhost:8082/api/v1/users
+```
+
+Прямой доступ к User Service через порт 8081 также возможен, но для проверки маршрутизации следует использовать Gateway.
+
+## 6. Остановка системы
+
+Для остановки Spring Boot приложений завершите их работу в IDE.
+
+Затем перейдите в папку `User_Service` и выполните:
 
 ```bash
 docker compose down
 ```
 
-Полностью удалить данные и пересоздать базу с нуля:
+Контейнеры PostgreSQL и Kafka будут остановлены.
+
+Данные PostgreSQL в volume `pgdata` сохранятся.
+
+Для удаления контейнеров вместе с данными PostgreSQL:
 
 ```bash
 docker compose down -v
-docker compose up -d
 ```
 
-## Конфигурация приложения
-
-Настройки подключения лежат в `src/main/resources/hibernate.properties`
-
-> **Важно:** `hibernate.hbm2ddl.auto=create` означает, что схема базы пересоздаётся
-> при каждом запуске приложения, а все данные стираются. При каждом запуске вы
-> получаете чистую базу.
-
-## Сборка и запуск
-
-Сборка:
-
-```bash
-mvn clean compile
-```
-
-Запуск (Linux/macOS):
-
-```bash
-mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
-java -cp "target/classes:
+**Внимание:** команда `docker compose down -v` удаляет Docker volume с данными базы данных.
